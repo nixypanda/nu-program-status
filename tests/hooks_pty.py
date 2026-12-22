@@ -35,6 +35,11 @@ def make_fake_bin():
     return d
 
 
+def clean_env():
+    # Hooks export their settings, so a shell that already uses them would override test defaults.
+    return {k: v for k, v in os.environ.items() if not k.startswith("PROGRAM_STATUS_")}
+
+
 class NuSession:
     def __init__(self, fake_bin, min_duration=None, enabled=None, excluded=None, env_overrides=None):
         self.fake_bin = fake_bin
@@ -83,7 +88,7 @@ $env.PROMPT_COMMAND_RIGHT = {{|| "" }}
 
         self.master, self.slave = os.openpty() if False else (None, None)
         self.master, self.slave = __import__("pty").openpty()
-        env = dict(os.environ)
+        env = clean_env()
         env["PATH"] = fake_bin + os.pathsep + env.get("PATH", "")
         env["TERM"] = "xterm-256color"
         env.update(self.env_overrides)
@@ -380,7 +385,7 @@ def main():
     session.close()
 
     # Non-TTY emit produces no OSC.
-    env = dict(os.environ)
+    env = clean_env()
     env["PATH"] = fake_bin + os.pathsep + env.get("PATH", "")
     proc = subprocess.run(
         [

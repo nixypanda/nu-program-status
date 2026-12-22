@@ -15,6 +15,13 @@
     { prefix: ["qoder"], reason: "native-status" }
     { prefix: ["qodercli"], reason: "native-status" }
     { prefix: ["droid"], reason: "native-status" }
+    { prefix: ["copilot"], reason: "native-status" }
+    { prefix: ["kiro-cli"], reason: "native-status" }
+    { prefix: ["qwen"], reason: "native-status" }
+    { prefix: ["kimi"], reason: "native-status" }
+    { prefix: ["devin"], reason: "native-status" }
+    { prefix: ["composer"], reason: "native-status" }
+    { prefix: ["tuist"], reason: "native-status" }
 
     { prefix: ["nvim"], reason: "interactive" }
     { prefix: ["vim"], reason: "interactive" }

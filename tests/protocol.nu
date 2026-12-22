@@ -90,6 +90,22 @@ assert (_program-status-is-excluded $"opencode(char tab)foo")
 assert (_program-status-is-excluded "^/usr/bin/opencode")
 assert (_program-status-is-excluded "/usr/bin/opencode --foo")
 assert (_program-status-is-excluded "docker agent run foo")
+assert (_program-status-is-excluded "composer install")
+
+# Shell operators count only outside quotes.
+assert (_program-status-is-excluded 'claude "fix a & b"')
+assert (_program-status-is-excluded "claude 'a | b; $c `d`'")
+assert (_program-status-is-excluded $"claude 'line one(char newline)line two'")
+assert (_program-status-is-excluded 'claude "say \"a | b\""')
+assert (not (_program-status-is-excluded 'claude "a & b" | cat'))
+assert (not (_program-status-is-excluded 'claude "a"; echo "b"'))
+assert (not (_program-status-is-excluded 'claude $"a (ls)"'))
+assert (_program-status-is-excluded r##'claude r#'it's a | b'#'##)
+assert (not (_program-status-is-excluded r##'claude r#'it's'#; echo 'x''##))
+assert (not (_program-status-is-excluded r##'claude r#'it's'# | tee 'x''##))
+assert (_program-status-is-excluded "claude foo # don't | x")
+assert (not (_program-status-is-excluded $"claude # it's(char newline)echo 'hi'"))
+assert (not (_program-status-is-excluded "claude issue#5; echo x"))
 
 # Include/exclude precedence smoke.
 $env.PROGRAM_STATUS_DEFAULT_EXCLUSIONS = false

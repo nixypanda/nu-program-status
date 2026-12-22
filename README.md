@@ -83,15 +83,31 @@ Curated defaults fall into two groups:
   completion reporting is not useful.
 
 Only confirmed automatic reporters and deliberately chosen interactive commands
-are defaults. Opt-in reporters, terminal consumers, libraries, and
-version-gated entries are intentionally omitted; users can still add or remove
-rules with `--exclude`/`--include` and `--no-default-exclusions`.
+are defaults, and entries assume a current version of the tool. Opt-in
+reporters, terminal consumers, and libraries are intentionally omitted; users can
+still add or remove rules with `--exclude`/`--include` and
+`--no-default-exclusions`.
+
+Agent entries cover the whole command, so modes that do not report natively
+(for example `qwen -p` and `kimi -p`) get no report at all.
 
 Source attribution and version assumptions are maintained in this README and the
 repository history, not in the runtime file. The registry is not a runtime
 network source. Update it manually from upstream release notes and observed
 command behavior. No version detection is performed at runtime; older
 installations or disabled plugins can be handled with `--exclude`/`--include`.
+
+Reporters added 2026-12-22, with the first version that reports:
+
+| Command | Since | Source |
+| --- | --- | --- |
+| `copilot` | 1.0.106 | [release](https://github.com/github/copilot-cli/releases/tag/v1.0.106) |
+| `kiro-cli` | V2 and V3 (exact release not documented) | [docs](https://kiro.dev/docs/cli/terminal-ui/) |
+| `qwen` | 0.26.9 | [PR](https://github.com/QwenLM/qwen-code/pull/16407) |
+| `kimi` | 2.4.0 | [PR](https://github.com/MoonshotAI/kimi-code/pull/4347) |
+| `devin` | 3000.11.92 | [changelog](https://docs.devin.ai/cli/changelog/stable) |
+| `composer` | 2.11.0 | [PR](https://github.com/composer/composer/pull/13117) |
+| `tuist` | 4.213.0 | [PR](https://github.com/tuist/tuist/pull/13956) |
 
 ## Testing
 
@@ -114,7 +130,7 @@ pinned; older versions may differ in hook/config behavior.
 - Lifecycle: `working` is emitted immediately before an eligible foreground command starts; the terminal `done`, `error`, or `idle` outcome is emitted on completion when it meets `--min-duration`. Short commands can therefore show `working` and then be cleared by the shell prompt before a terminal outcome is reported.
 - Only the first command token is retained as a sanitized, truncated label; arguments are never stored or emitted.
 - `LAST_EXIT_CODE` and `CMD_DURATION_MS` are restored after reporting, including their previous absence.
-- Compound commands, pipelines, and dynamic invocations are not parsed as a shell AST and are not treated as excluded native reporters.
+- Compound commands, pipelines, and dynamic invocations are not parsed as a shell AST and are not treated as excluded native reporters. Operators inside single quotes, double quotes, raw strings, or comments are ignored, so `claude "fix a & b"` is still excluded. Commands using `$"..."`, `$'...'`, or backtick strings are never excluded.
 - Direct `opencode`, `claude`, and `codex` invocations (plus other curated reporters) are excluded by default to avoid duplicate native reports. Use `--include` to override a built-in default.
 - Automatic reporting is limited to interactive foreground sessions; non-interactive or background contexts emit nothing.
 - Ctrl+C detection relies on the observed `-2` external command exit code. An interrupted Nushell builtin that reports a generic failure is reported as `error`, not `idle`.

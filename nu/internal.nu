@@ -195,7 +195,9 @@ export def _program-status-is-excluded [command: string] : nothing -> bool {
     if ($trimmed | is-empty) {
         return false
     }
-    if (($trimmed | str contains "|") or ($trimmed | str contains ";") or ($trimmed | str contains "&") or ($trimmed | str contains "$") or ($trimmed | str contains "`") or ($trimmed | str contains (char newline))) {
+    # Raw strings and comments are matched too: a stray quote inside one would pair with a later quote and hide a real operator.
+    let unquoted = ($trimmed | str replace --all --regex r##'r(#+)'(?s:.*?)'\1|"(?:\\.|[^"\\])*"|'[^']*'|(?<!\S)#[^\n]*'## "")
+    if ($unquoted =~ '[|;&$`\n]') {
         return false
     }
 
